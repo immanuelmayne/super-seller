@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Seller</title>
+<meta name="claude:search" content="Super Seller is a marketplace website for buying and selling digital codes such as game keys, gift cards, software licences and scripts. Visitors browse ticket-style listings, filter and search, add codes to a cart and check out, or list their own codes for sale with a form. It has a clean black, white and mint look with a light mode by default and a dark mode toggle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk, trustworthy marketplace — a ticket counter, not a casino
+   IDEA: every listing is a perforated voucher stub you tear off
+   PICTURE: a fanned stack of mint and white vouchers with a hidden code strip
+   COLOUR and TYPE: black and white plus one mint field; Space Grotesk 700 + Inter
+   LAYOUT: nav, hero (title + search | voucher stack), market grid, sell form beside your listings, how it works, footer */
+:root{--bg:#fff;--ink:#111;--soft:#5b5f5d;--line:#e3e6e4;--card:#fff;--mint:#b8f5d0;--mintd:#0f7a45;--field:#f4f6f5;--shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);color-scheme:light}
+:root[data-mode=dark]{--bg:#0c0d0c;--ink:#f2f4f3;--soft:#a3aba7;--line:#262a28;--card:#151716;--mint:#b8f5d0;--mintd:#b8f5d0;--field:#1c1f1d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:80px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .25s,color .25s}
+h1,h2,h3,.logo{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:19px;line-height:1.25}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mintd);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.mint{background:var(--mint);border-color:var(--mint);color:#0b1a12}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font-size:22px;display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--mint);display:grid;place-items:center;font-style:normal;color:#0b1a12;font-size:16px}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{text-decoration:none;padding:10px 12px;border-radius:10px;color:var(--soft);font-weight:500}
+.links a:hover{color:var(--ink);background:var(--field)}
+.icon{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative}
+.icon svg{width:20px;height:20px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--mint);color:#0b1a12;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}.badge[hidden]{display:none}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:18px;color:var(--soft);max-width:34em;margin:18px 0 26px}
+.search{display:flex;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow);max-width:520px}
+.search input{flex:1;border:0;background:transparent;padding:0 14px;font-size:16px;outline:none;min-height:44px}
+.stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+.stats b{display:block;font:700 26px "Space Grotesk",sans-serif}
+.stats span{color:var(--soft);font-size:14px}
+.art{background:var(--mint);border-radius:28px;aspect-ratio:5/4;display:grid;place-items:center;overflow:hidden}
+.art svg{width:92%;height:auto}
+.art .float{animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.art .float{animation:none}html{scroll-behavior:auto}}
+/* market */
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head p{margin:6px 0 0;color:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,.field input,.field textarea{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.tk{background:var(--card);border:1.5px solid var(--line);border-radius:18px;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .2s}
+.tk:hover{transform:translateY(-3px)}
+.tk .top{padding:18px 18px 14px;flex:1}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--field);color:var(--soft);margin-bottom:10px}
+.tk h3{margin-bottom:6px}
+.tk .desc{color:var(--soft);font-size:14px;margin:0 0 12px}
+.code{font:500 14px ui-monospace,Consolas,monospace;background:var(--field);border-radius:8px;padding:8px 10px;letter-spacing:.06em;overflow-wrap:anywhere}
+.seller{font-size:13px;color:var(--soft);margin-top:10px;display:flex;gap:6px;align-items:center}
+.seller .v{color:var(--mintd);font-weight:600}
+.perf{position:relative;border-top:2px dashed var(--line);margin:0 12px}
+.perf::before,.perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
+.perf::before{left:-25px;clip-path:inset(0 0 0 50%)}.perf::after{right:-25px;clip-path:inset(0 50% 0 0)}
+.tk .bot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:10px}
+.price{font:700 24px "Space Grotesk",sans-serif;white-space:nowrap}
+.price s{font:400 14px Inter,sans-serif;color:var(--soft);margin-left:6px}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--soft);border:1.5px dashed var(--line);border-radius:18px}
+.note{font-size:13px;color:var(--soft);margin-top:16px}
+/* sell */
+.sellband{background:var(--field)}
+.sell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+form{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field textarea{padding:10px 12px;min-height:84px;resize:vertical}
+.err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
+:root[data-mode=dark] .err{color:#ff8a7a}
+.mine{display:grid;gap:10px;margin-top:18px}
+.mi{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.mi small{color:var(--soft);display:block}
+.mi button{min-height:36px;border:0;background:none;color:var(--soft);text-decoration:underline}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.step{border-top:3px solid var(--ink);padding-top:16px}
+.step p{color:var(--soft);margin:8px 0 0}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--soft);font-size:14px}
+/* cart drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:41;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.items{flex:1;overflow:auto;padding:16px 20px;display:grid;gap:10px;align-content:start}
+.drawer footer{padding:18px 20px;display:grid;gap:12px}
+.total{display:flex;justify-content:space-between;font:700 20px "Space Grotesk",sans-serif}
+.done{background:var(--mint);color:#0b1a12;border-radius:14px;padding:14px}
+.done .code{background:rgba(255,255,255,.6);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:50;transition:transform .25s;font-weight:500;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+/* account */
+.acct{display:flex;gap:8px;align-items:center}
+.acct .btn{min-height:40px;padding:0 14px}
+.hi{font-weight:600;font-size:14px;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.authv{min-height:calc(100vh - 70px);display:grid;place-items:center}
+.authbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:940px;width:100%;border:1.5px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:var(--shadow);background:var(--card)}
+.perks{background:var(--mint);color:#0b1a12;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:16px}
+.perks h2{color:#0b1a12}
+.perks ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.perks li{display:flex;gap:10px;align-items:start}
+.perks li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:#0b1a12;color:#b8f5d0;display:grid;place-items:center;font-size:13px;font-weight:700}
+.authbox form{border:0;border-radius:0;box-shadow:none;padding:clamp(24px,4vw,44px)}
+.authbox form p.sub{margin:-4px 0 4px;color:var(--soft)}
+.swap{background:none;border:0;padding:0;color:var(--mintd);font-weight:600;text-decoration:underline;min-height:auto}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--soft);font-size:14px;min-height:36px;padding:0 8px}
+.fine{font-size:13px;color:var(--soft);margin:0}
+@media(max-width:860px){.authbox{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero,.sell{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.links{display:none}.row{grid-template-columns:1fr}.art{aspect-ratio:16/11}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i>S</i>Super Seller</a>
+  <div class="links"><a href="#market">Buy codes</a><a href="#sell">Sell codes</a><a href="#how">How it works</a></div>
+  <div class="acct" id="acct"></div>
+  <button class="icon" id="mode" aria-label="Switch to dark mode" title="Dark / light mode"></button>
+  <button class="icon" id="cartBtn" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="badge" id="count" hidden>0</span></button>
+</div></nav>
+
+<section class="band authv" id="auth" hidden><div class="authbox">
+  <div class="perks">
+    <h2 id="pTitle">Your codes, one account.</h2>
+    <ul><li>Buy codes and keep every order in one place</li><li>List your own codes and track what sells</li><li>Checkout is held in escrow until the code works</li></ul>
+  </div>
+  <form id="authForm" novalidate>
+    <h2 id="aTitle">Sign in</h2>
+    <p class="sub" id="aSub">Welcome back to Super Seller.</p>
+    <div class="field" id="nameF"><label for="aName">Your name</label><input id="aName" autocomplete="name" maxlength="40" placeholder="Alex Morgan"></div>
+    <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" maxlength="80" placeholder="you@example.com"></div>
+    <div class="field"><label for="aPass">Password</label><div class="pw"><input id="aPass" type="password" autocomplete="current-password" maxlength="100" placeholder="At least 8 characters"><button type="button" id="showPw">Show</button></div></div>
+    <div class="field" id="pass2F"><label for="aPass2">Confirm password</label><input id="aPass2" type="password" autocomplete="new-password" maxlength="100"></div>
+    <p class="err" id="aErr" role="alert"></p>
+    <button class="btn" id="aGo" style="justify-content:center">Sign in</button>
+    <p style="margin:0" id="aSwap"></p>
+    <p class="fine">Accounts are kept in this browser only — this demo has no server yet.</p>
+  </form>
+</div></section>
+
+<main id="site">
+<header class="band" id="top"><div class="wrap hero">
+  <div>
+    <h1>Buy and sell digital codes in seconds.</h1>
+    <p>Game keys, gift cards, software licences and scripts — listed by verified sellers, delivered the moment you check out.</p>
+    <form class="search" id="heroSearch" role="search" style="padding:6px;display:flex;gap:8px;box-shadow:var(--shadow)">
+      <input id="q" type="search" placeholder="Search codes, e.g. “Steam” or “VPN”" aria-label="Search codes">
+      <button class="btn">Search</button>
+    </form>
+    <div class="stats"><div><b id="statListings">0</b><span>codes listed</span></div><div><b>Instant</b><span>delivery on checkout</span></div><div><b>Escrow</b><span>sellers paid after it works</span></div></div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 400 320">
+      <defs>
+        <g id="stub"><rect width="230" height="120" rx="16"/><circle cx="160" cy="0" r="11" fill="#b8f5d0"/><circle cx="160" cy="120" r="11" fill="#b8f5d0"/><line x1="160" y1="14" x2="160" y2="106" stroke="#111" stroke-width="2" stroke-dasharray="5 6"/></g>
+      </defs>
+      <ellipse cx="200" cy="285" rx="150" ry="14" fill="#0b1a12" opacity=".12"/>
+      <g transform="translate(70 150) rotate(-14)"><use href="#stub" fill="#111"/></g>
+      <g transform="translate(95 120) rotate(-4)"><use href="#stub" fill="#fff" stroke="#111" stroke-width="2"/><rect x="18" y="20" width="90" height="12" rx="6" fill="#111"/><rect x="18" y="42" width="60" height="8" rx="4" fill="#9aa39f"/><text x="186" y="70" font-family="Space Grotesk" font-weight="700" font-size="22" fill="#111" text-anchor="middle">$25</text></g>
+      <g class="float"><g transform="translate(120 70) rotate(6)">
+        <rect width="230" height="120" rx="16" fill="#fff" stroke="#111" stroke-width="2.5"/>
+        <circle cx="160" cy="0" r="11" fill="#b8f5d0" stroke="#111" stroke-width="2.5"/><circle cx="160" cy="120" r="11" fill="#b8f5d0" stroke="#111" stroke-width="2.5"/>
+        <rect x="149" y="-12" width="22" height="11" fill="#b8f5d0"/><rect x="149" y="121" width="22" height="11" fill="#b8f5d0"/>
+        <line x1="160" y1="14" x2="160" y2="106" stroke="#111" stroke-width="2" stroke-dasharray="5 6"/>
+        <text x="18" y="34" font-family="Space Grotesk" font-weight="700" font-size="17" fill="#111">GAME KEY</text>
+        <rect x="18" y="50" width="126" height="30" rx="7" fill="#111"/>
+        <text x="81" y="70" font-family="Consolas,monospace" font-size="13" fill="#b8f5d0" text-anchor="middle" letter-spacing="1">X7K•••••QP2</text>
+        <rect x="18" y="90" width="70" height="8" rx="4" fill="#c9d0cc"/>
+        <text x="195" y="68" font-family="Space Grotesk" font-weight="700" font-size="24" fill="#111" text-anchor="middle">$19</text>
+      </g></g>
+      <g transform="translate(318 46)"><circle r="26" fill="#111"/><path d="M-10 0l7 7 13-14" stroke="#b8f5d0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>
+  </div>
+</div></header>
+
+<section class="band" id="market" style="padding-top:8px"><div class="wrap">
+  <div class="head">
+    <div><h2>Buy codes</h2><p id="resultLine">Showing all listings</p></div>
+    <label style="min-width:200px"><span class="sr" style="position:absolute;left:-9999px">Sort by</span>
+      <select id="sort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="deal">Biggest discount</option></select></label>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Sample listings and seller names for this demo — codes are placeholders and no real payment is taken.</p>
+</div></section>
+
+<section class="band sellband" id="sell"><div class="wrap sell">
+  <div>
+    <h2>Sell your codes</h2>
+    <p style="color:var(--soft);font-size:18px;margin:14px 0 0;max-width:30em">Got an unused gift card or a spare game key? List it in under a minute. Your code stays hidden until a buyer pays, and you're paid once they confirm it works.</p>
+    <h3 style="margin-top:28px">Your listings</h3>
+    <div class="mine" id="mine"></div>
+  </div>
+  <form id="sellForm" novalidate>
+    <div class="field"><label for="fTitle">What are you selling?</label><input id="fTitle" maxlength="60" placeholder="e.g. $50 Store gift card"></div>
+    <div class="row">
+      <div class="field"><label for="fCat">Category</label><select id="fCat"></select></div>
+      <div class="field"><label for="fPrice">Price (USD)</label><input id="fPrice" type="number" min="0.5" step="0.01" inputmode="decimal" placeholder="19.99"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="fWas">Face value (optional)</label><input id="fWas" type="number" min="0" step="0.01" inputmode="decimal" placeholder="25.00"></div>
+      <div class="field"><label for="fCode">The code</label><input id="fCode" maxlength="64" autocomplete="off" placeholder="ABCD-1234-EFGH"></div>
+    </div>
+    <div class="field"><label for="fDesc">Description</label><textarea id="fDesc" maxlength="160" placeholder="Region, platform, expiry date…"></textarea></div>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="btn mint" style="justify-self:start">List my code</button>
+  </form>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><h3>Find a code</h3><p>Search or filter by category. Every listing shows the price, the face value and who is selling it.</p></div>
+    <div class="step"><h3>Pay safely</h3><p>Your payment is held in escrow. The code is revealed to you instantly after checkout.</p></div>
+    <div class="step"><h3>Confirm and done</h3><p>Once the code works, the seller is paid. If it doesn't, you get your money back.</p></div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap"><span class="logo" style="font-size:18px;margin:0"><i style="width:24px;height:24px;font-size:13px">S</i>Super Seller</span><span>© 2026 Super Seller · Buy codes · Sell codes</span></div></footer>
+</main>
+
+<div id="cartWrap">
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" aria-label="Cart">
+    <header><h3>Your cart</h3><button class="icon" id="closeCart" aria-label="Close cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="items" id="items"></div>
+    <footer><div class="total"><span>Total</span><span id="total">$0.00</span></div><button class="btn" id="checkout" style="justify-content:center">Checkout</button></footer>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toFixed(2);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ss-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ss-'+k,JSON.stringify(v))}catch{}}};
+const CATS=['Game keys','Gift cards','Software','Subscriptions','Scripts'];
+const SAMPLE=[
+ {id:'s1',t:'Open-world RPG — PC key',c:'Game keys',p:18.99,w:39.99,d:'Global region, activates on the major PC launcher.',s:'PixelVault',code:'7KQX-PM2D-88HZ'},
+ {id:'s2',t:'$50 Store gift card',c:'Gift cards',p:44.5,w:50,d:'US balance, no expiry. Works online and in store.',s:'CardCorner',code:'GC50-9921-ALQ3'},
+ {id:'s3',t:'Photo editor — lifetime licence',c:'Software',p:29,w:79,d:'One device, includes all 2026 updates.',s:'KeyKing',code:'PHED-LIFE-0042'},
+ {id:'s4',t:'VPN — 12 months',c:'Subscriptions',p:24.99,w:59.88,d:'Up to 6 devices, new or existing accounts.',s:'SafeSwap',code:'VPN-12M-TT81'},
+ {id:'s5',t:'Discord moderation bot script',c:'Scripts',p:12,w:0,d:'Python source with setup guide and auto-mod rules.',s:'DevDepot',code:'DL-BOTMOD-5521'},
+ {id:'s6',t:'Racing game — console code',c:'Game keys',p:21.75,w:49.99,d:'EU region, digital download code.',s:'PixelVault',code:'RC-X94P-7LLM'},
+ {id:'s7',t:'$25 Coffee shop gift card',c:'Gift cards',p:21,w:25,d:'Reload to the app or use in any branch.',s:'CardCorner',code:'CF25-7731-PQ0'},
+ {id:'s8',t:'Music streaming — 6 months',c:'Subscriptions',p:27.5,w:65.94,d:'Premium individual plan, new accounts only.',s:'SafeSwap',code:'MUS-6M-44ZA'},
+ {id:'s9',t:'Landing page template + code',c:'Scripts',p:9.5,w:0,d:'Responsive HTML/CSS with dark mode, MIT licence.',s:'DevDepot',code:'DL-LAND-8810'},
+ {id:'s10',t:'Office suite — 1 year',c:'Software',p:39,w:99.99,d:'5 devices, includes cloud storage.',s:'KeyKing',code:'OFF-1Y-QW22'}
+];
+let users=store.get('users',{}),me=store.get('session',null);
+if(me&&!users[me])me=null;
+let mine=store.get('mine',[]),cart=me?store.get('cart-'+me,[]):[],sold=store.get('sold',[]),cat='All',q='',lastOrder=null,why='';
+const saveCart=()=>{if(me)store.set('cart-'+me,cart)};
+const all=()=>[...mine.map(m=>({...m,s:me&&m.owner===me?'You':(users[m.owner]?.name||'Guest seller')})),...SAMPLE].filter(x=>!sold.includes(x.id));
+const own=x=>!!me&&x.owner===me;
+function needAuth(reason){why=reason;location.hash='signup'}
+const mask=c=>c.slice(0,3)+'•'.repeat(Math.max(4,c.length-6))+c.slice(-2);
+
+// theme: light by default, dark on request
+const root=document.documentElement,modeBtn=$('#mode');
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>';
+function setMode(m){root.dataset.mode=m;root.dataset.theme=m;modeBtn.innerHTML=m==='dark'?SUN:MOON;modeBtn.setAttribute('aria-label',m==='dark'?'Switch to light mode':'Switch to dark mode');store.set('mode',m)}
+setMode(store.get('mode','light'));
+modeBtn.onclick=()=>setMode(root.dataset.mode==='dark'?'light':'dark');
+
+$('#fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+function renderChips(){$('#chips').innerHTML=['All',...CATS].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;renderChips();render()}};
+
+function render(){
+  let list=all().filter(x=>(cat==='All'||x.c===cat)&&(!q||(x.t+' '+x.d+' '+x.c).toLowerCase().includes(q.toLowerCase())));
+  const s=$('#sort').value,off=x=>x.w>x.p?1-x.p/x.w:0;
+  if(s==='low')list.sort((a,b)=>a.p-b.p);else if(s==='high')list.sort((a,b)=>b.p-a.p);else if(s==='deal')list.sort((a,b)=>off(b)-off(a));
+  $('#statListings').textContent=all().length;
+  $('#resultLine').textContent=`${list.length} ${list.length===1?'code':'codes'}${cat!=='All'?' in '+cat.toLowerCase():''}${q?` matching “${q}”`:''}`;
+  $('#grid').innerHTML=list.length?list.map(x=>{const inCart=cart.includes(x.id),mineX=own(x);return`
+   <article class="tk"><div class="top"><span class="tag">${esc(x.c)}</span><h3>${esc(x.t)}</h3><p class="desc">${esc(x.d||'')}</p>
+   <div class="code" aria-label="Hidden code">${esc(mask(x.code))}</div>
+   <div class="seller">Sold by <b>${esc(x.s)}</b>${x.owner?'':' <span class="v">✓ verified</span>'}</div></div>
+   <div class="perf"></div><div class="bot"><span class="price">${money(x.p)}${x.w>x.p?`<s>${money(x.w)}</s>`:''}</span>
+   <button class="btn ${inCart?'ghost':''}" data-add="${esc(x.id)}" ${mineX?'disabled title="Your own listing"':''}>${mineX?'Yours':inCart?'In cart':'Add to cart'}</button></div></article>`}).join('')
+   :`<div class="empty"><h3>No codes found</h3><p>Try another category or search, or <a href="#sell">list one yourself</a>.</p></div>`;
+  renderMine();renderCart();
+}
+$('#grid').onclick=e=>{const b=e.target.closest('[data-add]');if(!b||b.disabled)return;const id=b.dataset.add;
+  if(!me)return needAuth('Create an account or sign in to buy codes.');
+  if(cart.includes(id)){openCart(true);return}cart.push(id);saveCart();lastOrder=null;render();toast('Added to cart')};
+$('#sort').onchange=render;
+$('#heroSearch').onsubmit=e=>{e.preventDefault();q=$('#q').value.trim();render();$('#market').scrollIntoView()};
+$('#q').oninput=e=>{if(!e.target.value){q='';render()}};
+
+function renderMine(){
+  if(!me){$('#mine').innerHTML=`<p style="color:var(--soft);margin:0"><a href="#signin">Sign in</a> or <a href="#signup">create an account</a> to list codes and see your listings.</p>`;return}
+  const live=mine.filter(m=>m.owner===me&&!sold.includes(m.id));
+  $('#mine').innerHTML=live.length?live.map(m=>`<div class="mi"><div><b>${esc(m.t)}</b><small>${esc(m.c)} · ${money(m.p)}</small></div><button data-del="${esc(m.id)}">Remove</button></div>`).join('')
+   :`<p style="color:var(--soft);margin:0">Nothing listed yet. Fill in the form to post your first code.</p>`;
+}
+$('#mine').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;mine=mine.filter(m=>!(m.id===b.dataset.del&&m.owner===me));store.set('mine',mine);render();toast('Listing removed')};
+
+$('#sellForm').onsubmit=e=>{e.preventDefault();
+  if(!me)return needAuth('Create an account or sign in to sell codes. Your form is kept.');
+  const t=$('#fTitle').value.trim(),p=parseFloat($('#fPrice').value),w=parseFloat($('#fWas').value)||0,code=$('#fCode').value.trim(),err=$('#fErr');
+  if(!t)return err.textContent='Give your listing a title.';
+  if(!(p>=0.5))return err.textContent='Set a price of at least $0.50.';
+  if(code.length<6)return err.textContent='Enter the code (at least 6 characters).';
+  err.textContent='';
+  mine.unshift({id:'m'+Date.now(),owner:me,t,c:$('#fCat').value,p,w,code,d:$('#fDesc').value.trim()});store.set('mine',mine);
+  e.target.reset();cat='All';q='';$('#q').value='';renderChips();render();toast('Your code is listed!');
+};
+
+function renderCart(){
+  const items=cart.map(id=>all().find(x=>x.id===id)).filter(Boolean);
+  if(items.length!==cart.length){cart=items.map(x=>x.id);saveCart()}
+  const n=$('#count');n.hidden=!cart.length;n.textContent=cart.length;
+  $('#total').textContent=money(items.reduce((a,x)=>a+x.p,0));
+  $('#checkout').disabled=!items.length;
+  if(lastOrder){$('#items').innerHTML=`<div class="done"><b>Order complete — here are your codes</b><p style="margin:4px 0 0;font-size:14px">Demo only: no payment was taken.</p></div>`+lastOrder.map(x=>`<div class="mi" style="display:block"><b>${esc(x.t)}</b><div class="code" style="margin-top:6px">${esc(x.code)}</div><button data-copy="${esc(x.code)}" style="padding:0;margin-top:6px">Copy code</button></div>`).join('');return}
+  $('#items').innerHTML=items.length?items.map(x=>`<div class="mi"><div><b>${esc(x.t)}</b><small>${esc(x.s)} · ${money(x.p)}</small></div><button data-rm="${esc(x.id)}">Remove</button></div>`).join('')
+   :`<p style="color:var(--soft)">Your cart is empty. <a href="#market" id="browse">Browse codes</a></p>`;
+}
+$('#items').onclick=async e=>{
+  const r=e.target.closest('[data-rm]'),c=e.target.closest('[data-copy]');
+  if(r){cart=cart.filter(id=>id!==r.dataset.rm);saveCart();render()}
+  if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Code copied')}catch{toast('Select the code to copy it')}}
+  if(e.target.id==='browse')openCart(false);
+};
+$('#checkout').onclick=()=>{
+  const items=cart.map(id=>all().find(x=>x.id===id)).filter(Boolean);if(!items.length)return;
+  sold.push(...items.map(x=>x.id));store.set('sold',sold);lastOrder=items;cart=[];saveCart();render();toast('Order complete!');
+};
+
+// accounts: sign up / sign in (stored in this browser; passwords salted + hashed)
+async function hashPw(pw,salt){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch{let h=5381;for(const c of salt+':'+pw)h=(h*33^c.charCodeAt(0))>>>0;return'f'+h.toString(16)}
+}
+const salt=()=>Array.from({length:16},()=>Math.floor(Math.random()*16).toString(16)).join('');
+function renderAcct(){
+  $('#acct').innerHTML=me?`<span class="hi">Hi, ${esc(users[me].name)}</span><button class="btn ghost" id="out">Sign out</button>`
+   :`<a class="btn ghost" href="#signin" style="text-decoration:none">Sign in</a><a class="btn" href="#signup" style="text-decoration:none">Sign up</a>`;
+}
+$('#acct').onclick=e=>{if(e.target.id==='out'){me=null;store.set('session',null);cart=[];lastOrder=null;renderAcct();render();toast('Signed out')}};
+function route(){
+  const h=location.hash.slice(1),auth=h==='signin'||h==='signup';
+  $('#auth').hidden=!auth;$('#site').hidden=auth;
+  if(!auth){why='';return}
+  if(me){location.hash='market';return}
+  const up=h==='signup';
+  $('#aTitle').textContent=up?'Create your account':'Sign in';
+  $('#pTitle').textContent=up?'Start buying and selling today.':'Your codes, one account.';
+  $('#aSub').textContent=why||(up?'It takes less than a minute.':'Welcome back to Super Seller.');
+  $('#nameF').hidden=$('#pass2F').hidden=!up;
+  $('#aGo').textContent=up?'Create account':'Sign in';
+  $('#aPass').autocomplete=up?'new-password':'current-password';
+  $('#aSwap').innerHTML=up?'Already have an account? <a class="swap" href="#signin">Sign in</a>':'New to Super Seller? <a class="swap" href="#signup">Create an account</a>';
+  $('#aErr').textContent='';$('#aPass').value=$('#aPass2').value='';
+  scrollTo(0,0);setTimeout(()=>(up?$('#aName'):$('#aEmail')).focus(),50);
+}
+addEventListener('hashchange',route);
+$('#showPw').onclick=()=>{const p=$('#aPass'),s=p.type==='password';p.type=s?'text':'password';$('#showPw').textContent=s?'Hide':'Show'};
+$('#authForm').onsubmit=async e=>{e.preventDefault();
+  const up=location.hash==='#signup',err=$('#aErr'),email=$('#aEmail').value.trim().toLowerCase(),pw=$('#aPass').value,name=$('#aName').value.trim();
+  if(up&&!name)return err.textContent='Enter your name.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent='Enter a valid email address.';
+  if(up){
+    if(pw.length<8)return err.textContent='Use a password of at least 8 characters.';
+    if(pw!==$('#aPass2').value)return err.textContent='The passwords don’t match.';
+    if(users[email])return err.textContent='An account with this email already exists. Sign in instead.';
+    const s=salt();users[email]={name,salt:s,hash:await hashPw(pw,s),created:Date.now()};store.set('users',users);
+  }else{
+    const u=users[email];
+    if(!u||u.hash!==await hashPw(pw,u.salt))return err.textContent='Wrong email or password.';
+  }
+  me=email;store.set('session',me);cart=store.get('cart-'+me,[]);lastOrder=null;
+  renderAcct();render();toast(up?`Welcome, ${users[me].name}!`:`Welcome back, ${users[me].name}`);
+  location.hash=why.includes('sell')?'sell':'market';
+};
+function openCart(o){$('#cartWrap').classList.toggle('open',o);if(!o&&lastOrder){lastOrder=null;renderCart()}}
+$('#cartBtn').onclick=()=>openCart(true);$('#closeCart').onclick=$('#scrim').onclick=()=>openCart(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000)}
+renderChips();renderAcct();render();route();
+}
+</script>
+</body>
+</html>
