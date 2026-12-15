@@ -169,7 +169,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <p class="err" id="aErr" role="alert"></p>
     <button class="btn" id="aGo" style="justify-content:center">Sign in</button>
     <p style="margin:0" id="aSwap"></p>
-    <p class="fine">Accounts are kept in this browser only — this demo has no server yet.</p>
+    <p class="fine">Accounts are kept on this device. Signed up on another device? <button type="button" class="swap" id="importBtn">Use a transfer code</button></p>
   </form>
 </div></section>
 
@@ -271,6 +271,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <a class="btn mint" href="#signup" id="adGo">Sign up today</a>
       <button class="swap" id="adLater" style="color:var(--soft)">Maybe later</button>
       <p style="font-size:13px">Light and dark mode supported</p>
+    </div>
+  </div>
+</div>
+<div class="ad" id="xfer" role="dialog" aria-modal="true" aria-labelledby="xTitle" hidden>
+  <div class="adcard" style="text-align:left">
+    <button class="adx" id="xClose" aria-label="Close" style="background:var(--field);color:var(--ink)">×</button>
+    <div class="adbot" style="justify-items:stretch;padding-top:28px">
+      <h2 id="xTitle" style="font-size:26px;padding-right:44px">Move to another device</h2>
+      <p id="xText"></p>
+      <textarea id="xCode" rows="5" spellcheck="false" style="width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:10px;font:13px/1.4 ui-monospace,Consolas,monospace;resize:vertical;word-break:break-all"></textarea>
+      <p class="err" id="xErr" role="alert"></p>
+      <button class="btn mint" id="xGo" style="justify-content:center"></button>
+      <p class="fine">Keep this code private — it signs in to your account.</p>
     </div>
   </div>
 </div>
@@ -385,10 +398,45 @@ async function hashPw(pw,salt){
 }
 const salt=()=>Array.from({length:16},()=>Math.floor(Math.random()*16).toString(16)).join('');
 function renderAcct(){
-  $('#acct').innerHTML=me?`<span class="hi">Hi, ${esc(users[me].name)}</span><button class="btn ghost" id="out">Sign out</button>`
+  $('#acct').innerHTML=me?`<span class="hi">Hi, ${esc(users[me].name)}</span><button class="btn ghost" id="move" title="Get a code to use your account on another device">Move device</button><button class="btn ghost" id="out">Sign out</button>`
    :`<a class="btn ghost" href="#signin" style="text-decoration:none">Sign in</a><a class="btn" href="#signup" style="text-decoration:none">Sign up</a>`;
 }
-$('#acct').onclick=e=>{if(e.target.id==='out'){me=null;store.set('session',null);cart=[];lastOrder=null;renderAcct();render();toast('Signed out')}};
+$('#acct').onclick=e=>{if(e.target.id==='move')openXfer('export');if(e.target.id==='out'){me=null;store.set('session',null);cart=[];lastOrder=null;renderAcct();render();toast('Signed out')}};
+
+// transfer code: carries your account, listings and cart to another device (no server)
+const enc64=o=>'SS1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec64=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^SS1-/,'').replace(/\s+/g,'')))));
+let xMode='export';
+function openXfer(m){
+  xMode=m;const x=$('#xfer'),c=$('#xCode');$('#xErr').textContent='';
+  if(m==='export'){
+    $('#xTitle').textContent='Move to another device';
+    $('#xText').textContent='Copy this code, then on your other device open Super Seller, go to Sign in and choose “Use a transfer code”. Your account, listings and cart will appear there.';
+    c.value=enc64({v:1,email:me,user:users[me],mine:mine.filter(l=>l.owner===me),cart,sold:sold.filter(id=>mine.some(l=>l.id===id&&l.owner===me))});
+    c.readOnly=true;$('#xGo').textContent='Copy code';
+  }else{
+    $('#xTitle').textContent='Use a transfer code';
+    $('#xText').textContent='On the device you signed up on, sign in and tap “Move device”. Copy the code and paste it here.';
+    c.value='';c.readOnly=false;c.placeholder='SS1-…';$('#xGo').textContent='Sign me in';
+  }
+  x.hidden=false;setTimeout(()=>m==='export'?c.select():c.focus(),50);
+}
+const closeX=()=>{$('#xfer').hidden=true};
+$('#xClose').onclick=closeX;$('#xfer').onclick=e=>{if(e.target.id==='xfer')closeX()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeX()});
+$('#importBtn').onclick=()=>openXfer('import');
+$('#xGo').onclick=async()=>{
+  const c=$('#xCode');
+  if(xMode==='export'){c.select();try{await navigator.clipboard.writeText(c.value);toast('Transfer code copied')}catch{try{document.execCommand('copy');toast('Transfer code copied')}catch{toast('Select the code and copy it')}}return}
+  let d;try{d=dec64(c.value)}catch{d=null}
+  if(!d||d.v!==1||!d.email||!d.user?.hash)return $('#xErr').textContent='That code isn’t valid. Copy the whole code and try again.';
+  users[d.email]=d.user;store.set('users',users);
+  const ids=new Set(mine.map(l=>l.id));mine=[...(d.mine||[]).filter(l=>!ids.has(l.id)),...mine];store.set('mine',mine);
+  sold=[...new Set([...sold,...(d.sold||[])])];store.set('sold',sold);
+  me=d.email;store.set('session',me);
+  cart=[...new Set([...store.get('cart-'+me,[]),...(d.cart||[])])];saveCart();
+  closeX();renderAcct();render();toast(`Welcome back, ${users[me].name}`);location.hash='sell';
+};
 function route(){
   const h=location.hash.slice(1),auth=h==='signin'||h==='signup';
   $('#auth').hidden=!auth;$('#site').hidden=auth;
