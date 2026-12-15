@@ -282,6 +282,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <div class="adbot" style="justify-items:stretch;padding-top:28px">
       <h2 id="xTitle" style="font-size:26px;padding-right:44px">Move to another device</h2>
       <p id="xText"></p>
+      <div id="xQrBox" style="display:grid;justify-items:center;gap:6px" hidden>
+        <div id="xQr" style="background:#fff;padding:10px;border-radius:14px;width:min(240px,70vw);aspect-ratio:1;line-height:0"></div>
+        <p class="fine" style="text-align:center">Scan with your other device’s camera — or copy the code below.</p>
+      </div>
       <textarea id="xCode" rows="5" spellcheck="false" style="width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:10px;font:13px/1.4 ui-monospace,Consolas,monospace;resize:vertical;word-break:break-all"></textarea>
       <p class="err" id="xErr" role="alert"></p>
       <button class="btn mint" id="xGo" style="justify-content:center"></button>
@@ -291,6 +295,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -416,10 +421,16 @@ function openXfer(m){
     $('#xText').textContent='Copy this code, then on your other device open Super Seller, go to Sign in and choose “Use a transfer code”. Your account, listings and cart will appear there.';
     c.value=enc64({v:1,email:me,user:users[me],mine:mine.filter(l=>l.owner===me),cart,sold:sold.filter(id=>mine.some(l=>l.id===id&&l.owner===me))});
     c.readOnly=true;$('#xGo').textContent='Copy code';
+    $('#xQrBox').hidden=true;
+    try{ // QR = link to this site with the code in the #fragment (never sent to any server)
+      const qr=qrcode(0,'L');qr.addData(location.origin+location.pathname+'#xfer='+c.value);qr.make();
+      $('#xQr').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});
+      const s=$('#xQr svg');s.style.width=s.style.height='100%';$('#xQrBox').hidden=false;
+    }catch{}
   }else{
     $('#xTitle').textContent='Use a transfer code';
     $('#xText').textContent='On the device you signed up on, sign in and tap “Move device”. Copy the code and paste it here.';
-    c.value='';c.readOnly=false;c.placeholder='SS1-…';$('#xGo').textContent='Sign me in';
+    c.value='';c.readOnly=false;c.placeholder='SS1-…';$('#xGo').textContent='Sign me in';$('#xQrBox').hidden=true;
   }
   x.hidden=false;setTimeout(()=>m==='export'?c.select():c.focus(),50);
 }
@@ -485,7 +496,17 @@ $('#adX').onclick=$('#adLater').onclick=closeAd;$('#adGo').onclick=closeAd;
 ad.onclick=e=>{if(e.target===ad)closeAd()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ad.hidden)closeAd()});
 if(!me&&!store.get('adSeen',false))setTimeout(()=>{if(!me&&$('#auth').hidden){ad.hidden=false;$('#adGo').focus()}},1200);
-renderChips();renderAcct();render();route();
+// opened from a scanned QR code: fill in the transfer code, then remove it from the address bar
+function checkXfer(){
+  if(!location.hash.startsWith('#xfer='))return false;
+  const code=decodeURIComponent(location.hash.slice(6));
+  history.replaceState(null,'',location.pathname+location.search+'#signin');
+  ad.hidden=true;route();openXfer('import');$('#xCode').value=code;
+  $('#xText').textContent='Your transfer code from the QR code is filled in. Tap “Sign me in” to finish.';
+  return true;
+}
+addEventListener('hashchange',checkXfer);
+renderChips();renderAcct();render();route();checkXfer();
 }
 </script>
 </body>
